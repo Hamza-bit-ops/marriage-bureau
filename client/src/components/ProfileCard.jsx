@@ -5,7 +5,7 @@ export function ProfileCard({ profile, onInterest }) {
   const photoUrl = profile.photo?.startsWith('/') ? `${apiBase}${profile.photo}` : profile.photo;
 
   return (
-    <Paper className="p-4 hover:translate-y-[-1px] transition" sx={{ background: 'rgba(255,255,255,0.05)' }}>
+    <Paper className="p-4 hover:translate-y-[-1px] transition-all duration-200" sx={{ background: 'rgba(255,255,255,0.05)' }}>
       <Stack spacing={1.2}>
         <div className="flex items-center gap-3">
           <div className="h-12 w-12 rounded-xl bg-white/10 overflow-hidden flex items-center justify-center">
@@ -32,7 +32,7 @@ export function ProfileCard({ profile, onInterest }) {
         </div>
 
         <Button variant="contained" onClick={() => onInterest?.(profile)} size="small">
-          Send interest
+          Send Interest
         </Button>
       </Stack>
     </Paper>

@@ -34,8 +34,8 @@ export function RegisterPage() {
 
   return (
     <AppShell>
-      <div className="max-w-md mx-auto">
-        <Paper className="p-6" sx={{ background: 'rgba(255,255,255,0.05)' }}>
+      <div className="max-w-md mx-auto w-full">
+        <Paper className="p-4 sm:p-6" sx={{ background: 'rgba(255,255,255,0.05)', borderRadius: 3 }}>
           <Stack spacing={2}>
             <Typography variant="h5" className="font-semibold">
               Create your account

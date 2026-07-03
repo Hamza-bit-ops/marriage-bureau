@@ -13,11 +13,13 @@ async function sendInterest(req, res, next) {
       throw new Error('Cannot send interest to yourself');
     }
 
-    const interest = await Interest.findOneAndUpdate(
-      { senderId, receiverId },
-      { $setOnInsert: { senderId, receiverId, status: 'pending' } },
-      { new: true, upsert: true }
-    );
+    const existing = await Interest.findOne({ senderId, receiverId });
+    if (existing) {
+      res.status(409);
+      throw new Error('Interest request already exists');
+    }
+
+    const interest = await Interest.create({ senderId, receiverId, status: 'pending' });
 
     const io = req.app.get('io');
     io.to(String(receiverId)).emit('interest:new', { senderId: String(senderId) });
@@ -30,10 +32,11 @@ async function sendInterest(req, res, next) {
 
 async function respondInterest(req, res, next) {
   try {
-    const { interestId, status } = req.body;
+    const { status } = req.body;
+    const interestId = req.params.id;
     if (!interestId || !status) {
       res.status(400);
-      throw new Error('interestId and status are required');
+      throw new Error('interest id and status are required');
     }
     if (!['accepted', 'rejected'].includes(status)) {
       res.status(400);
@@ -66,8 +69,8 @@ async function myInterests(req, res, next) {
   try {
     const userId = req.user._id;
     const [sent, received] = await Promise.all([
-      Interest.find({ senderId: userId }).sort({ createdAt: -1 }),
-      Interest.find({ receiverId: userId }).sort({ createdAt: -1 }),
+      Interest.find({ senderId: userId }).sort({ createdAt: -1 }).populate('receiverId', 'name email'),
+      Interest.find({ receiverId: userId }).sort({ createdAt: -1 }).populate('senderId', 'name email'),
     ]);
     res.json({ sent, received });
   } catch (err) {

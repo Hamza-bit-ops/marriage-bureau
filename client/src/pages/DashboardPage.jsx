@@ -1,4 +1,4 @@
-import { Paper, Stack, Typography } from '@mui/material';
+import { Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { AppShell } from '../components/AppShell';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -43,7 +43,17 @@ export function DashboardPage() {
           </Typography>
         </Paper>
 
-        {!loading && <ProfileForm initialProfile={profile} onSaved={(p) => setProfile(p)} />}
+        {loading ? (
+          <Paper className="p-5" sx={{ background: 'rgba(255,255,255,0.05)' }}>
+            <Stack spacing={1.2}>
+              <Skeleton variant="rounded" height={40} />
+              <Skeleton variant="rounded" height={40} />
+              <Skeleton variant="rounded" height={180} />
+            </Stack>
+          </Paper>
+        ) : (
+          <ProfileForm initialProfile={profile} onSaved={(p) => setProfile(p)} />
+        )}
 
         <InterestsPanel />
       </Stack>

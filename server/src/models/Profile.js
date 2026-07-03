@@ -23,8 +23,8 @@ const ProfileSchema = new mongoose.Schema(
     photo: { type: String, default: '' },
     approvalStatus: {
       type: String,
-      enum: ['Draft', 'Pending Approval', 'Active', 'Inactive'],
-      default: 'Draft',
+      enum: ['draft', 'pending', 'active', 'rejected'],
+      default: 'draft',
       index: true,
     },
   },

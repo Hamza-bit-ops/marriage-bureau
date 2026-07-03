@@ -96,11 +96,19 @@ export function ProfileForm({ initialProfile, onSaved }) {
             <TextField label="Age" type="number" fullWidth {...register('age')} error={!!errors.age} helperText={errors.age?.message} />
           </Grid>
           <Grid item xs={12} md={3}>
-            <TextField label="Gender" select fullWidth {...register('gender')} error={!!errors.gender} helperText={errors.gender?.message}>
-              <MenuItem value="Male">Male</MenuItem>
-              <MenuItem value="Female">Female</MenuItem>
-              <MenuItem value="Other">Other</MenuItem>
-            </TextField>
+           <TextField
+  label="Gender"
+  select
+  fullWidth
+  defaultValue="Male"
+  {...register("gender")}
+  error={!!errors.gender}
+  helperText={errors.gender?.message}
+>
+  <MenuItem value="Male">Male</MenuItem>
+  <MenuItem value="Female">Female</MenuItem>
+  <MenuItem value="Other">Other</MenuItem>
+</TextField>
           </Grid>
 
           <Grid item xs={12} md={4}>
@@ -120,12 +128,12 @@ export function ProfileForm({ initialProfile, onSaved }) {
             <TextField label="Occupation" fullWidth {...register('occupation')} error={!!errors.occupation} helperText={errors.occupation?.message} />
           </Grid>
 
-          <Grid item xs={12}>
+          <Grid item xs={6}>
             <TextField
               label="Family details"
               fullWidth
               multiline
-              minRows={3}
+              minRows={1}
               {...register('familyDetails')}
               error={!!errors.familyDetails}
               helperText={errors.familyDetails?.message}

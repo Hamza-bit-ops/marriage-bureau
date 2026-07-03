@@ -42,6 +42,7 @@ export function AuthProvider({ children }) {
         setUser(data.user);
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ token: data.token, user: data.user }));
         toast.success('Welcome back');
+        return data.user;
       },
       async register(name, email, password) {
         const { data } = await api.post('/api/auth/register', { name, email, password });

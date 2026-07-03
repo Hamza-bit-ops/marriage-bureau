@@ -1,4 +1,4 @@
-import { Button, Paper, Stack, Typography } from '@mui/material';
+import { Button, Chip, Paper, Stack, Tab, Tabs, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { api } from '../services/api';
@@ -6,6 +6,7 @@ import { api } from '../services/api';
 export function InterestsPanel() {
   const [received, setReceived] = useState([]);
   const [sent, setSent] = useState([]);
+  const [tab, setTab] = useState(0);
 
   async function load() {
     try {
@@ -23,7 +24,7 @@ export function InterestsPanel() {
 
   async function respond(interestId, status) {
     try {
-      await api.put('/api/interests/respond', { interestId, status });
+      await api.put(`/api/interests/respond/${interestId}`, { status });
       toast.success(`Interest ${status}`);
       load();
     } catch (e) {
@@ -37,17 +38,20 @@ export function InterestsPanel() {
         <Typography variant="h6" className="font-semibold">
           Interests
         </Typography>
+        <Tabs value={tab} onChange={(_, value) => setTab(value)}>
+          <Tab label={`Incoming Requests (${received.length})`} />
+          <Tab label={`Sent Requests (${sent.length})`} />
+        </Tabs>
 
-        <div>
-          <Typography className="font-semibold">Received</Typography>
+        {tab === 0 && (
           <div className="mt-2 space-y-2">
             {received.map((i) => (
               <Paper key={i._id} className="p-3" sx={{ background: 'rgba(2,6,23,0.35)' }}>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                   <Typography className="text-slate-200 flex-1 min-w-0">
-                    From: <span className="font-mono text-xs">{String(i.senderId)}</span>
+                    From: <span className="font-semibold">{i.senderId?.name || String(i.senderId)}</span>
                   </Typography>
-                  <Typography className="text-slate-300 text-sm">Status: {i.status}</Typography>
+                  <Chip size="small" label={i.status} />
                   {i.status === 'pending' && (
                     <div className="flex gap-2">
                       <Button size="small" variant="contained" onClick={() => respond(i._id, 'accepted')}>
@@ -61,26 +65,25 @@ export function InterestsPanel() {
                 </div>
               </Paper>
             ))}
-            {received.length === 0 && <Typography className="text-slate-300">No received interests.</Typography>}
+            {received.length === 0 && <Typography className="text-slate-300">No incoming requests yet.</Typography>}
           </div>
-        </div>
+        )}
 
-        <div>
-          <Typography className="font-semibold">Sent</Typography>
+        {tab === 1 && (
           <div className="mt-2 space-y-2">
             {sent.map((i) => (
               <Paper key={i._id} className="p-3" sx={{ background: 'rgba(2,6,23,0.35)' }}>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                   <Typography className="text-slate-200 flex-1 min-w-0">
-                    To: <span className="font-mono text-xs">{String(i.receiverId)}</span>
+                    To: <span className="font-semibold">{i.receiverId?.name || String(i.receiverId)}</span>
                   </Typography>
-                  <Typography className="text-slate-300 text-sm">Status: {i.status}</Typography>
+                  <Chip size="small" label={i.status} />
                 </div>
               </Paper>
             ))}
-            {sent.length === 0 && <Typography className="text-slate-300">No sent interests.</Typography>}
+            {sent.length === 0 && <Typography className="text-slate-300">No sent requests yet.</Typography>}
           </div>
-        </div>
+        )}
       </Stack>
     </Paper>
   );

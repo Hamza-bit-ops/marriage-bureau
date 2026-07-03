@@ -10,6 +10,7 @@ const rateLimit = require('express-rate-limit');
 
 const { connectDb } = require('./config/db');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
+const { ensureDefaultAdmin } = require('./seed/defaultAdmin');
 
 dotenv.config();
 
@@ -74,6 +75,9 @@ app.use(errorHandler);
 const PORT = process.env.PORT || 5000;
 
 connectDb()
+  .then(() => {
+    return ensureDefaultAdmin();
+  })
   .then(() => {
     server.listen(PORT, () => {
       // eslint-disable-next-line no-console

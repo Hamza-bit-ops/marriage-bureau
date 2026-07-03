@@ -1,4 +1,5 @@
-import { Button, Grid, Paper, Stack, Typography } from '@mui/material';
+import { Button, Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { AppShell } from '../../components/AppShell';
@@ -6,7 +7,7 @@ import { api } from '../../services/api';
 
 function Stat({ label, value }) {
   return (
-    <Paper className="p-4" sx={{ background: 'rgba(255,255,255,0.05)' }}>
+    <Paper className="p-4 h-full" sx={{ background: 'rgba(255,255,255,0.05)', borderRadius: 3 }}>
       <Typography variant="body2" className="text-slate-300">
         {label}
       </Typography>
@@ -19,34 +20,28 @@ function Stat({ label, value }) {
 
 export function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
-  const [pending, setPending] = useState([]);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [loading, setLoading] = useState(true);
 
   async function load() {
     try {
+      setLoading(true);
       const [{ data: dash }, { data: profiles }] = await Promise.all([
         api.get('/api/admin/dashboard'),
-        api.get('/api/profiles', { params: { limit: 50 } }),
+        api.get('/api/admin/profiles', { params: { status: 'pending' } }),
       ]);
       setStats(dash.stats);
-      setPending((profiles.items || []).filter((p) => p.approvalStatus === 'Pending Approval'));
+      setPendingCount((profiles.items || []).length);
     } catch (e) {
       toast.error(e?.response?.data?.message || 'Failed to load admin dashboard');
+    } finally {
+      setLoading(false);
     }
   }
 
   useEffect(() => {
     load();
   }, []);
-
-  async function setApproval(profileId, approvalStatus) {
-    try {
-      await api.put('/api/admin/approve-profile', { profileId, approvalStatus });
-      toast.success(`Profile marked: ${approvalStatus}`);
-      load();
-    } catch (e) {
-      toast.error(e?.response?.data?.message || 'Action failed');
-    }
-  }
 
   return (
     <AppShell>
@@ -60,7 +55,7 @@ export function AdminDashboardPage() {
             <Stat label="Total users" value={stats?.totalUsers ?? '—'} />
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
-            <Stat label="Pending approvals" value={stats?.pendingApprovals ?? '—'} />
+            <Stat label="Pending approvals" value={stats?.pendingApprovals ?? pendingCount ?? '—'} />
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
             <Stat label="Active profiles" value={stats?.activeProfiles ?? '—'} />
@@ -70,36 +65,18 @@ export function AdminDashboardPage() {
           </Grid>
         </Grid>
 
-        <Paper className="p-5" sx={{ background: 'rgba(255,255,255,0.05)' }}>
+        <Paper className="p-4 sm:p-5" sx={{ background: 'rgba(255,255,255,0.05)', borderRadius: 3 }}>
           <Typography variant="h6" className="font-semibold">
-            Pending Profile Approvals
+            Profile Moderation
           </Typography>
           <Typography variant="body2" className="text-slate-300 mt-1">
-            Approve to activate profiles for matchmaking.
+            Review pending profiles and approve or reject them from the moderation page.
           </Typography>
-
-          <div className="mt-4 space-y-3">
-            {pending.map((p) => (
-              <Paper key={p._id} className="p-4" sx={{ background: 'rgba(2,6,23,0.35)' }}>
-                <div className="flex flex-col md:flex-row md:items-center gap-3">
-                  <div className="flex-1 min-w-0">
-                    <Typography className="font-semibold truncate">{p.fullName}</Typography>
-                    <Typography variant="body2" className="text-slate-300 truncate">
-                      {p.location} • {p.education} • {p.occupation}
-                    </Typography>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="contained" onClick={() => setApproval(p._id, 'Active')}>
-                      Approve
-                    </Button>
-                    <Button variant="outlined" color="inherit" onClick={() => setApproval(p._id, 'Inactive')}>
-                      Reject
-                    </Button>
-                  </div>
-                </div>
-              </Paper>
-            ))}
-            {pending.length === 0 && <Typography className="text-slate-300">No pending approvals.</Typography>}
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            {loading ? <Skeleton variant="rounded" width={180} height={36} /> : <Typography>{pendingCount} pending</Typography>}
+            <Button component={Link} to="/admin/profiles" variant="contained">
+              Open profile approvals
+            </Button>
           </div>
         </Paper>
       </Stack>

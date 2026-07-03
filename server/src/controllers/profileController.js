@@ -3,7 +3,7 @@ const User = require('../models/User');
 const { parsePagination } = require('../utils/pagination');
 
 function buildSearchFilter(query) {
-  const filter = { approvalStatus: 'Active' };
+  const filter = { approvalStatus: 'active' };
   const { minAge, maxAge, education, location, religion, occupation, gender } = query;
 
   if (minAge || maxAge) {
@@ -38,9 +38,7 @@ async function upsertMyProfile(req, res, next) {
     }
 
     // Keep the ability for users to edit drafts; promote to pending when they "submit"
-    if (payload.submit === true || payload.submit === 'true') {
-      payload.approvalStatus = 'Pending Approval';
-    }
+    if (payload.submit === true || payload.submit === 'true') payload.approvalStatus = 'pending';
     delete payload.submit;
 
     const existing = await Profile.findOne({ userId });
@@ -54,6 +52,7 @@ async function upsertMyProfile(req, res, next) {
       userId,
       ...payload,
       fullName: payload.fullName || req.user.name,
+      approvalStatus: 'pending',
     });
     res.status(201).json({ profile });
   } catch (err) {
@@ -65,7 +64,7 @@ async function getProfiles(req, res, next) {
   try {
     const { page, limit, skip } = parsePagination(req);
 
-    const filter = req.user?.role === 'admin' ? {} : { approvalStatus: 'Active' };
+    const filter = { approvalStatus: 'active' };
     const [items, total] = await Promise.all([
       Profile.find(filter).sort({ updatedAt: -1 }).skip(skip).limit(limit).populate('userId', 'name email role status'),
       Profile.countDocuments(filter),
@@ -103,7 +102,7 @@ async function suggestedMatches(req, res, next) {
     }
 
     const pref = myProfile.preferences || {};
-    const filter = { approvalStatus: 'Active', userId: { $ne: req.user._id } };
+    const filter = { approvalStatus: 'active', userId: { $ne: req.user._id } };
 
     if (pref.minAge || pref.maxAge) {
       filter.age = {};

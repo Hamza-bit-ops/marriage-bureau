@@ -24,8 +24,8 @@ export function LoginPage() {
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      await login(values.email, values.password);
-      nav('/dashboard');
+      const loggedInUser = await login(values.email, values.password);
+      nav(loggedInUser?.role === 'admin' ? '/admin/dashboard' : '/dashboard');
     } catch (e) {
       toast.error(e?.response?.data?.message || 'Login failed');
     }
@@ -33,8 +33,8 @@ export function LoginPage() {
 
   return (
     <AppShell>
-      <div className="max-w-md mx-auto">
-        <Paper className="p-6" sx={{ background: 'rgba(255,255,255,0.05)' }}>
+      <div className="max-w-md mx-auto w-full">
+        <Paper className="p-4 sm:p-6" sx={{ background: 'rgba(255,255,255,0.05)', borderRadius: 3 }}>
           <Stack spacing={2}>
             <Typography variant="h5" className="font-semibold">
               Sign in
@@ -63,7 +63,7 @@ export function LoginPage() {
               {isSubmitting ? 'Signing in…' : 'Sign in'}
             </Button>
 
-            <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ justifyContent: 'space-between' }}>
               <Typography component={Link} to="/forgot-password" className="text-slate-200 no-underline text-sm">
                 Forgot password?
               </Typography>

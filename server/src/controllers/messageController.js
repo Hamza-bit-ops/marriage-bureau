@@ -49,5 +49,33 @@ async function getMessages(req, res, next) {
   }
 }
 
-module.exports = { sendMessage, getMessages };
+async function getConversations(req, res, next) {
+  try {
+    const userId = req.user._id;
+    const pipeline = [
+      {
+        $match: {
+          $or: [{ senderId: userId }, { receiverId: userId }],
+        },
+      },
+      { $sort: { timestamp: -1 } },
+      {
+        $group: {
+          _id: {
+            $cond: [{ $eq: ['$senderId', userId] }, '$receiverId', '$senderId'],
+          },
+          lastMessage: { $first: '$messageText' },
+          lastTimestamp: { $first: '$timestamp' },
+        },
+      },
+      { $sort: { lastTimestamp: -1 } },
+    ];
+    const items = await Message.aggregate(pipeline);
+    res.json({ items });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { sendMessage, getMessages, getConversations };
 

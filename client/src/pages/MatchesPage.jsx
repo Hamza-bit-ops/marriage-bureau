@@ -1,4 +1,4 @@
-import { Button, Grid, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Button, Grid, Paper, Skeleton, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { AppShell } from '../components/AppShell';
@@ -57,7 +57,7 @@ export function MatchesPage() {
   return (
     <AppShell>
       <Stack spacing={3}>
-        <Paper className="p-5" sx={{ background: 'rgba(255,255,255,0.05)' }}>
+        <Paper className="p-4 sm:p-5" sx={{ background: 'rgba(255,255,255,0.05)', borderRadius: 3 }}>
           <Typography variant="h5" className="font-semibold">
             Find Matches
           </Typography>
@@ -116,7 +116,7 @@ export function MatchesPage() {
                 onChange={(e) => setFilters({ ...filters, occupation: e.target.value })}
               />
             </Grid>
-            <Grid item xs={12} md={4} className="flex items-center">
+            <Grid item xs={12} md={4} className="flex items-end">
               <Button variant="contained" onClick={search} disabled={loading} fullWidth sx={{ py: 1.6 }}>
                 {loading ? 'Searching…' : 'Search'}
               </Button>
@@ -151,12 +151,21 @@ export function MatchesPage() {
             Search results
           </Typography>
           <Grid container spacing={2}>
-            {results.map((p) => (
+            {loading &&
+              Array.from({ length: 3 }).map((_, idx) => (
+                <Grid key={`skeleton-${idx}`} item xs={12} sm={6} md={4}>
+                  <Paper className="p-4" sx={{ background: 'rgba(255,255,255,0.05)' }}>
+                    <Skeleton variant="rounded" height={160} />
+                  </Paper>
+                </Grid>
+              ))}
+            {!loading &&
+              results.map((p) => (
               <Grid key={p._id} item xs={12} sm={6} md={4}>
                 <ProfileCard profile={p} onInterest={sendInterest} />
               </Grid>
-            ))}
-            {results.length === 0 && (
+              ))}
+            {!loading && results.length === 0 && (
               <Grid item xs={12}>
                 <Paper className="p-4" sx={{ background: 'rgba(255,255,255,0.05)' }}>
                   <Typography className="text-slate-300">No results found for the current filters.</Typography>

@@ -36,5 +36,13 @@ function requireRole(...roles) {
   };
 }
 
-module.exports = { protect, requireRole };
+function isAdmin(req, res, next) {
+  if (req.user?.role !== 'admin') {
+    res.status(403);
+    return next(new Error('Forbidden'));
+  }
+  next();
+}
+
+module.exports = { protect, requireRole, isAdmin };
 
